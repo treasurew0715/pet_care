@@ -69,9 +69,41 @@ const steps = [
 ];
 
 const reviews = [
-  ["我家比熊很怕吹风，店员一直慢慢安抚，洗完毛蓬蓬的，眼周也修得很干净。", "安安主人"],
-  ["猫咪第一次在外面洗澡，预约了独立时段，全程很安静，回来没有应激。", "芝麻主人"],
-  ["会提醒耳朵有点红，还教了我回家怎么擦。价格透明，护理过程也放心。", "豆包主人"],
+  {
+    review: "我家比熊很怕吹风，美容师一直慢慢安抚，洗完毛蓬蓬的，眼周也修得很干净。",
+    person: "安安主人",
+    pet: "比熊 · 3岁",
+  },
+  {
+    review: "猫咪第一次在外面洗澡，预约了独立时段，全程很安静，回家以后没有应激。",
+    person: "芝麻主人",
+    pet: "英短 · 2岁",
+  },
+  {
+    review: "会提醒耳朵有点红，还教了我回家怎么擦。价格透明，护理过程也放心。",
+    person: "豆包主人",
+    pet: "柯基 · 4岁",
+  },
+  {
+    review: "之前毛结很严重，本来担心要剃很多，店里先沟通再处理，最后造型比预期自然。",
+    person: "丸子主人",
+    pet: "泰迪 · 6岁",
+  },
+  {
+    review: "护理结束会发照片和小结，脚底毛、指甲、耳朵都交代得很清楚，省心很多。",
+    person: "可乐主人",
+    pet: "金毛 · 5岁",
+  },
+  {
+    review: "店里没有刺鼻香味，洗护区也能看到。胆小狗第一次没有一直发抖，真的很难得。",
+    person: "南瓜主人",
+    pet: "柴犬 · 2岁",
+  },
+  {
+    review: "临时约到晚间档，工作人员还是很耐心。洗完抱出来香香软软，毛也顺了很多。",
+    person: "奶茶主人",
+    pet: "布偶 · 1岁",
+  },
 ];
 
 function PawMark() {
@@ -103,11 +135,28 @@ function ArrowIcon({ direction }) {
 
 export default function Home() {
   const [environmentIndex, setEnvironmentIndex] = useState(0);
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const [visibleReviews, setVisibleReviews] = useState(3);
+  const maxReviewIndex = Math.max(reviews.length - visibleReviews, 0);
 
   const showEnvironmentSlide = (nextIndex) => {
     setEnvironmentIndex(
       (nextIndex + environmentSlides.length) % environmentSlides.length,
     );
+  };
+
+  const showReviewSlide = (nextIndex) => {
+    if (nextIndex < 0) {
+      setReviewIndex(maxReviewIndex);
+      return;
+    }
+
+    if (nextIndex > maxReviewIndex) {
+      setReviewIndex(0);
+      return;
+    }
+
+    setReviewIndex(nextIndex);
   };
 
   useEffect(() => {
@@ -117,6 +166,29 @@ export default function Home() {
 
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setReviewIndex((currentIndex) => (currentIndex >= maxReviewIndex ? 0 : currentIndex + 1));
+    }, 4300);
+
+    return () => window.clearInterval(timer);
+  }, [maxReviewIndex]);
+
+  useEffect(() => {
+    const updateVisibleReviews = () => {
+      setVisibleReviews(window.matchMedia("(max-width: 900px)").matches ? 1 : 3);
+    };
+
+    updateVisibleReviews();
+    window.addEventListener("resize", updateVisibleReviews);
+
+    return () => window.removeEventListener("resize", updateVisibleReviews);
+  }, []);
+
+  useEffect(() => {
+    setReviewIndex((currentIndex) => Math.min(currentIndex, maxReviewIndex));
+  }, [maxReviewIndex]);
 
   return (
     <>
@@ -322,20 +394,64 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="reviews">
+        <section className="reviews" id="reviews">
           <div className="wrap">
             <div className="section-head">
               <h2>主人反馈</h2>
               <p>细节会被看见，脾气也会被照顾。我们希望每次洗护都像一次安心托付。</p>
             </div>
-            <div className="review-grid">
-              {reviews.map(([review, person]) => (
-                <article className="card review-card" key={person}>
-                  <div className="stars">★★★★★</div>
-                  <p>{review}</p>
-                  <div className="person">{person}</div>
-                </article>
-              ))}
+            <div className="review-carousel" aria-label="客户评价轮播">
+              <div className="review-window">
+                <div
+                  className="review-track"
+                  style={{
+                    "--review-visible": visibleReviews,
+                    transform: `translateX(calc(-${reviewIndex} * (100% / var(--review-visible))))`,
+                  }}
+                >
+                  {reviews.map(({ review, person, pet }) => (
+                    <div className="review-item" key={person}>
+                      <article className="card review-card">
+                        <div className="stars">★★★★★</div>
+                        <p>{review}</p>
+                        <div className="person">{person}</div>
+                        <div className="pet-tag">{pet}</div>
+                      </article>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="review-footer">
+                <div className="review-dots" aria-label="选择客户评价">
+                  {Array.from({ length: maxReviewIndex + 1 }).map((_, index) => (
+                    <button
+                      className={`review-dot ${index === reviewIndex ? "is-active" : ""}`}
+                      type="button"
+                      aria-label={`查看第${index + 1}组客户评价`}
+                      key={index}
+                      onClick={() => showReviewSlide(index)}
+                    />
+                  ))}
+                </div>
+                <div className="review-controls">
+                  <button
+                    className="review-arrow"
+                    type="button"
+                    aria-label="上一条评价"
+                    onClick={() => showReviewSlide(reviewIndex - 1)}
+                  >
+                    <ArrowIcon direction="prev" />
+                  </button>
+                  <button
+                    className="review-arrow"
+                    type="button"
+                    aria-label="下一条评价"
+                    onClick={() => showReviewSlide(reviewIndex + 1)}
+                  >
+                    <ArrowIcon direction="next" />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
