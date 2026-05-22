@@ -475,7 +475,7 @@ export default function Home() {
                 </div>
                 <div className="info-row">
                   <strong>电话</strong>
-                  <span>021-6888-1024</span>
+                  <span>0532-86399588</span>
                 </div>
                 <div className="info-row">
                   <strong>营业时间</strong>

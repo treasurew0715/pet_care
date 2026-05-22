@@ -679,15 +679,16 @@ textarea {
 
 .contact-layout {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 28px;
-  align-items: stretch;
+  grid-template-columns: 1fr;
+  gap: 22px;
 }
 
 .map-panel {
-  min-height: 360px;
+  min-height: 520px;
+  aspect-ratio: 1619 / 971;
   border-radius: 8px;
-  background: url("/assets/store-map-ai.png") center / cover;
+  border: 1px solid var(--line);
+  background: white url("/assets/store-map-ai.png") center / contain no-repeat;
   box-shadow: var(--shadow);
 }
 
